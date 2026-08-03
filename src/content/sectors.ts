@@ -38,6 +38,21 @@ export interface Sector {
   title: string
   /** Short label for nav and footer, where the full title is too long. */
   shortLabel: string
+  /**
+   * The `<title>` and `<meta name="description">` for this sector's page.
+   *
+   * REQUIRED, DELIBERATELY. DEM-04's acceptance test is that *every* page has a unique title
+   * and description, and the only way that stays true as sectors are added is for TypeScript
+   * to refuse a sector that has not supplied its own. Do not derive these from `headline` —
+   * a headline is written for the person reading the page and a title is written for the
+   * search result, and two of these headlines are already too long to be titles.
+   *
+   * Keep the title under ~60 characters and the description under ~160, or Google truncates
+   * them. Both must describe *this* page: a description repeated across two pages is the
+   * failure mode this field exists to prevent.
+   */
+  metaTitle: string
+  metaDescription: string
   /** Matches the card on the homepage, so the journey from card to page looks continuous. */
   icon: string
   /** The <h1>. Sector language, never the homepage's headline. */
@@ -61,6 +76,9 @@ export const SECTORS: Sector[] = [
     path: '/nightclub-lighting',
     title: 'Nightclubs & Venues',
     shortLabel: 'Nightclubs & Venues',
+    metaTitle: 'Nightclub & Venue Lighting Installation | Lotron Electrical',
+    metaDescription:
+      'Pixel-mapped ceilings, DMX addressing and scene programming your bar staff can actually run. Installed and certified by a licensed electrical contractor, REC 32787.',
     icon: '🎛️',
     headline: 'Nightclub & Venue Lighting Installation',
     intro:
@@ -128,6 +146,9 @@ export const SECTORS: Sector[] = [
     path: '/festival-event-lighting',
     title: 'Festivals & Events',
     shortLabel: 'Festivals & Events',
+    metaTitle: 'Festival & Event Lighting Installation | Lotron Electrical',
+    metaDescription:
+      'Temporary power, weather-rated fixtures, rigging and long DMX runs — programmed before load-in and struck clean afterwards. Melbourne based, working Australia-wide.',
     icon: '🎪',
     headline: 'Festival & Event Lighting — Rigged, Powered, Programmed, Struck',
     intro:
@@ -196,6 +217,9 @@ export const SECTORS: Sector[] = [
     path: '/brand-activation-lighting',
     title: 'Brand Activations',
     shortLabel: 'Brand Activations',
+    metaTitle: 'Brand Activation & Pop-Up Lighting | Lotron Electrical',
+    metaDescription:
+      'Interactive, sensor-driven light built to the creative brief, with accurate brand colour and pre-visualisation for sign-off. White-label delivery for agencies.',
     icon: '✨',
     headline: 'Brand Activation & Pop-Up Lighting',
     intro:
@@ -264,6 +288,9 @@ export const SECTORS: Sector[] = [
     path: '/hospitality-lighting',
     title: 'Hospitality',
     shortLabel: 'Hospitality',
+    metaTitle: 'Hospitality Lighting for Bars & Restaurants | Lotron Electrical',
+    metaDescription:
+      'Scenes for the whole trading day, warm dimming, and control a new starter can run on their first shift. Installed around trading by a licensed contractor.',
     icon: '🍸',
     headline: 'Hospitality Lighting for Bars, Restaurants & Hotels',
     intro:
@@ -332,6 +359,9 @@ export const SECTORS: Sector[] = [
     path: '/architectural-lighting',
     title: 'Architectural & Residential',
     shortLabel: 'Architectural & Residential',
+    metaTitle: 'Architectural & Residential Feature Lighting | Lotron Electrical',
+    metaDescription:
+      'Facades, coves, feature walls and pools, with colour-changing light built into the structure rather than mounted onto it. Controlled from a phone or a wall panel.',
     icon: '🏛️',
     headline: 'Architectural & Residential Feature Lighting',
     intro:

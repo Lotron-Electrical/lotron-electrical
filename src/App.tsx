@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom'
 import Navbar from './components/Navbar'
 import Footer from './components/Footer'
+import Seo from './components/Seo'
 import Home from './pages/Home'
 import Services from './pages/Services'
 import Portfolio from './pages/Portfolio'
@@ -33,6 +34,7 @@ function ScrollToTop() {
 export default function App() {
   return (
     <BrowserRouter>
+      <Seo />
       <ScrollToTop />
       <Navbar />
       <main style={{ minHeight: '100vh', paddingTop: 0 }}>
