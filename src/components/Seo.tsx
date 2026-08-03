@@ -26,7 +26,8 @@ import { headFor, SEO_ATTR } from '../content/seo'
  * failure DEM-04's acceptance test — every page has a unique title and description — is
  * checking for. Metadata is looked up from the path in `content/seo.ts`, so adding a route
  * to the router without adding it there is visible immediately: it falls back to the
- * homepage's tags rather than rendering something blank.
+ * not-found tags, which carry `noindex` and no canonical, so the omission shows up as a page
+ * that refuses to be indexed rather than as one quietly wearing another page's identity.
  */
 export default function Seo() {
   const { pathname } = useLocation()

@@ -2,7 +2,14 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
-import { renderHead, robotsTxt, ROUTES, sitemapXml, SEO_PLACEHOLDER } from './src/content/seo'
+import {
+  NOT_FOUND_PATH,
+  renderHead,
+  robotsTxt,
+  ROUTES,
+  sitemapXml,
+  SEO_PLACEHOLDER,
+} from './src/content/seo'
 
 /**
  * Writes each route's `<head>` into its own HTML file at build time.
@@ -16,10 +23,13 @@ import { renderHead, robotsTxt, ROUTES, sitemapXml, SEO_PLACEHOLDER } from './sr
  * and JSON-LD already in it, and `components/Seo.tsx` only has to keep up after a client-side
  * navigation.
  *
- * `public/_redirects` still rewrites everything else to `/index.html`, which is what keeps
- * the SPA working. Static hosts serve an existing file before applying a rewrite rule, so
- * these per-route files win for the ten URLs that have one — and if that ever stopped being
- * true the site would still work, it would just lose the pre-rendered head.
+ * THERE IS NO REWRITE BEHIND THIS, AND THAT IS WHY EVERY ROUTE NEEDS A FILE. An earlier
+ * version of this comment claimed `public/_redirects` sent everything else to `/index.html`.
+ * It did not: `_redirects` is a Netlify and Cloudflare Pages convention and Render has never
+ * read it, so the file sat in the repo doing nothing and the ten files written below are the
+ * only reason a cold URL load works at all. The file is gone (DEM-11) so that nobody reads it
+ * as a safety net again. The practical consequence: a route added to `ROUTES` gets a file and
+ * works; a path with no file is a real 404, which is what `404.html` is for.
  */
 function seoBuild(): Plugin {
   return {
@@ -46,6 +56,15 @@ function seoBuild(): Plugin {
         await mkdir(dirname(file), { recursive: true })
         await writeFile(file, html)
       }
+
+      // The not-found page, at the filename static hosts conventionally serve for a path that
+      // matched nothing. It is written from the same shell as every other page, so it arrives
+      // with the real stylesheet and the real app rather than as a bare HTML document — the
+      // router then renders `NotFound` for whatever path the visitor actually asked for.
+      await writeFile(
+        join(outDir, '404.html'),
+        shell.replace(SEO_PLACEHOLDER, renderHead(NOT_FOUND_PATH)),
+      )
 
       await writeFile(join(outDir, 'sitemap.xml'), sitemapXml())
       await writeFile(join(outDir, 'robots.txt'), robotsTxt())

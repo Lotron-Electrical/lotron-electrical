@@ -9,6 +9,7 @@ import Portfolio from './pages/Portfolio'
 import DrDownlight from './pages/DrDownlight'
 import Contact from './pages/Contact'
 import Sector from './pages/Sector'
+import NotFound from './pages/NotFound'
 import { SECTORS } from './content/sectors'
 
 /**
@@ -54,6 +55,14 @@ export default function App() {
           {SECTORS.map((sector) => (
             <Route key={sector.path} path={sector.path} element={<Sector content={sector} />} />
           ))}
+
+          {/*
+            Last, and a catch-all. Without it an unknown path matches no route and `<main>`
+            renders empty — navbar and footer around a blank column, with a 200 status and no
+            indication anything went wrong. This also covers `/404` itself, which the build
+            emits as a file but the router would otherwise not know.
+          */}
+          <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
       <Footer />

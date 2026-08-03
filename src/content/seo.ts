@@ -238,11 +238,35 @@ export const PAGES: PageSeo[] = [
 /** Every route the site serves. Drives the sitemap and the per-route HTML the build emits. */
 export const ROUTES: string[] = PAGES.map((page) => page.path)
 
+/**
+ * The not-found page, deliberately outside {@link PAGES}.
+ *
+ * It has a `<head>` and an HTML file like any other page, but it is not a route the site
+ * serves: keeping it out of `PAGES` keeps it out of {@link ROUTES}, which is what drives the
+ * sitemap. A sitemap that lists an error page is asking Google to index one.
+ */
+export const NOT_FOUND_PATH = '/404'
+
+const NOT_FOUND: PageSeo = {
+  path: NOT_FOUND_PATH,
+  title: 'Page Not Found | Lotron Electrical',
+  description:
+    'That page does not exist. Find custom LED lighting installation by sector, or get in touch about a project.',
+  breadcrumb: [],
+  nodes: [],
+}
+
 const pageFor = (path: string): PageSeo => {
   // A path may arrive with a trailing slash from a link or an address bar; `/` is the only
   // route where the slash is the path.
   const normalised = path.length > 1 ? path.replace(/\/+$/, '') : path
-  return PAGES.find((page) => page.path === normalised) ?? PAGES[0]
+  if (normalised === NOT_FOUND_PATH) return NOT_FOUND
+
+  // An unknown path gets the not-found tags, not the homepage's. The homepage was the earlier
+  // fallback and it is the wrong one for a URL that does not exist: it puts the homepage's
+  // canonical on a page that is not the homepage, which tells Google to fold the error page
+  // into `/` rather than to leave it alone.
+  return PAGES.find((page) => page.path === normalised) ?? NOT_FOUND
 }
 
 // ---------------------------------------------------------------------------------------
@@ -276,9 +300,18 @@ export function headFor(path: string): { title: string; tags: HeadTag[] } {
   const url = absolute(page.path)
   const image = absolute(OG_IMAGE.path)
 
+  // The not-found page is the one page that must not be indexed, and the two tags it drops
+  // are dropped for the same reason. A canonical is a claim that this URL is the preferred
+  // address of this content, which is the opposite of what an error page is; and a JSON-LD
+  // graph describing the business would be attached to a page that describes nothing, on a
+  // URL a crawler is being told to leave out. `noindex` alone would leave both in place.
+  const isNotFound = page.path === NOT_FOUND_PATH
+
   const tags: HeadTag[] = [
     { tag: 'meta', attrs: { name: 'description', content: page.description } },
-    { tag: 'link', attrs: { rel: 'canonical', href: url } },
+    ...(isNotFound
+      ? [{ tag: 'meta' as const, attrs: { name: 'robots', content: 'noindex' } }]
+      : [{ tag: 'link' as const, attrs: { rel: 'canonical', href: url } }]),
 
     // Open Graph. Facebook, LinkedIn and the rest read these and do not run JavaScript,
     // which is the reason the build bakes them per route rather than leaving it to the app.
@@ -298,13 +331,15 @@ export function headFor(path: string): { title: string; tags: HeadTag[] } {
     { tag: 'meta', attrs: { name: 'twitter:description', content: page.description } },
     { tag: 'meta', attrs: { name: 'twitter:image', content: image } },
     { tag: 'meta', attrs: { name: 'twitter:image:alt', content: OG_IMAGE.alt } },
+  ]
 
-    {
+  if (!isNotFound) {
+    tags.push({
       tag: 'script',
       attrs: { type: 'application/ld+json' },
       text: JSON.stringify(graphFor(page), null, 2),
-    },
-  ]
+    })
+  }
 
   return { title: page.title, tags }
 }
