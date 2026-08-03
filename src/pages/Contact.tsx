@@ -14,7 +14,10 @@ export default function Contact() {
       </section>
 
       <section className="section">
-        <div className="container" style={styles.grid}>
+        {/* `.contact-grid` is in index.css, not here. It has to collapse to one column on a
+            phone, and a media query cannot override an inline style — which is exactly how
+            this page shipped with a 120px-wide form and its sidebar off the right edge. */}
+        <div className="container contact-grid">
           <EnquiryForm />
 
           <div style={styles.sidebar}>
@@ -61,12 +64,7 @@ const styles: Record<string, React.CSSProperties> = {
     paddingBottom: 60,
     background: 'var(--bg-secondary)',
   },
-  grid: {
-    display: 'grid',
-    gridTemplateColumns: '1.5fr 1fr',
-    gap: 60,
-    alignItems: 'start',
-  },
+  // The two-column grid is `.contact-grid` in index.css, not here (DEM-13).
   // The form's own styles moved to components/EnquiryForm.tsx with the form.
   sidebar: {
     display: 'flex',

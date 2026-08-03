@@ -136,8 +136,23 @@ button {
   gap: 20px;
 }
 
+/* The contact page's enquiry form beside its contact-details sidebar. Here for the same
+   reason `.form-row` is, and it is worth saying plainly because the page shipped broken:
+   this was an inline `gridTemplateColumns: '1.5fr 1fr'` on the page, an inline style cannot
+   be overridden by a media query, so the columns never collapsed no matter what any
+   stylesheet said. Measured at 390×844 before the move (DEM-13): the form column was
+   **120px** wide with every input and both selects inside it, and the document's
+   `scrollWidth` was **455px** against a 390px viewport, so the sidebar cards were cut off
+   the right edge mid-word — on the page every call-to-action on the site points at. */
+.contact-grid {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 60px;
+  align-items: start;
+}
+
 @media (max-width: 768px) {
-  .grid-2, .grid-3, .form-row {
+  .grid-2, .grid-3, .form-row, .contact-grid {
     grid-template-columns: 1fr;
   }
 
