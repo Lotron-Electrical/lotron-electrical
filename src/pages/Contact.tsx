@@ -1,23 +1,6 @@
-import { useState, type FormEvent } from 'react'
+import EnquiryForm from '../components/EnquiryForm'
 
 export default function Contact() {
-  const [form, setForm] = useState({ name: '', email: '', phone: '', service: '', message: '' })
-  const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle')
-
-  const handleSubmit = async (e: FormEvent) => {
-    e.preventDefault()
-    setStatus('sending')
-
-    // TODO: Wire up to Formspree, Resend, or custom API
-    // For now, construct mailto fallback
-    const subject = encodeURIComponent(`Quote Request: ${form.service || 'General Enquiry'}`)
-    const body = encodeURIComponent(
-      `Name: ${form.name}\nEmail: ${form.email}\nPhone: ${form.phone}\nService: ${form.service}\n\n${form.message}`
-    )
-    window.location.href = `mailto:info@lotronelectrical.com?subject=${subject}&body=${body}`
-    setStatus('sent')
-  }
-
   return (
     <>
       <section style={styles.hero}>
@@ -32,82 +15,7 @@ export default function Contact() {
 
       <section className="section">
         <div className="container" style={styles.grid}>
-          <form onSubmit={handleSubmit} style={styles.form}>
-            <div style={styles.row}>
-              <div style={styles.field}>
-                <label style={styles.label}>Name *</label>
-                <input
-                  required
-                  style={styles.input}
-                  value={form.name}
-                  onChange={(e) => setForm({ ...form, name: e.target.value })}
-                  placeholder="Your name"
-                />
-              </div>
-              <div style={styles.field}>
-                <label style={styles.label}>Email *</label>
-                <input
-                  required
-                  type="email"
-                  style={styles.input}
-                  value={form.email}
-                  onChange={(e) => setForm({ ...form, email: e.target.value })}
-                  placeholder="you@example.com"
-                />
-              </div>
-            </div>
-
-            <div style={styles.row}>
-              <div style={styles.field}>
-                <label style={styles.label}>Phone</label>
-                <input
-                  style={styles.input}
-                  value={form.phone}
-                  onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                  placeholder="04XX XXX XXX"
-                />
-              </div>
-              <div style={styles.field}>
-                <label style={styles.label}>Service</label>
-                <select
-                  style={styles.input}
-                  value={form.service}
-                  onChange={(e) => setForm({ ...form, service: e.target.value })}
-                >
-                  <option value="">Select a service</option>
-                  <option value="Custom LED Lighting">Custom LED Lighting</option>
-                  <option value="Dr Downlight">Dr Downlight</option>
-                  <option value="Nightclub Installation">Nightclub Installation</option>
-                  <option value="Festival / Event">Festival / Event</option>
-                  <option value="Brand Activation">Brand Activation</option>
-                  <option value="Immersive Installation">Immersive Installation</option>
-                  <option value="Other">Other</option>
-                </select>
-              </div>
-            </div>
-
-            <div style={styles.field}>
-              <label style={styles.label}>Tell us about your project *</label>
-              <textarea
-                required
-                rows={5}
-                style={{ ...styles.input, resize: 'vertical' as const }}
-                value={form.message}
-                onChange={(e) => setForm({ ...form, message: e.target.value })}
-                placeholder="Describe your space, what you're looking for, and any budget or timeline details..."
-              />
-            </div>
-
-            <button type="submit" className="btn btn-primary" disabled={status === 'sending'}>
-              {status === 'sending' ? 'Sending...' : status === 'sent' ? 'Opening Email Client...' : 'Send Enquiry'}
-            </button>
-
-            {status === 'sent' && (
-              <p style={{ color: 'var(--accent)', fontSize: '0.9rem', marginTop: 12 }}>
-                Your email client should open. If it doesn't, email us directly at info@lotronelectrical.com
-              </p>
-            )}
-          </form>
+          <EnquiryForm />
 
           <div style={styles.sidebar}>
             <div style={styles.sidebarCard}>
@@ -159,38 +67,7 @@ const styles: Record<string, React.CSSProperties> = {
     gap: 60,
     alignItems: 'start',
   },
-  form: {
-    display: 'flex',
-    flexDirection: 'column' as const,
-    gap: 20,
-  },
-  row: {
-    display: 'grid',
-    gridTemplateColumns: '1fr 1fr',
-    gap: 20,
-  },
-  field: {
-    display: 'flex',
-    flexDirection: 'column' as const,
-    gap: 6,
-  },
-  label: {
-    fontSize: '0.85rem',
-    fontWeight: 600,
-    color: 'var(--text-secondary)',
-  },
-  input: {
-    background: 'var(--bg-card)',
-    border: '1px solid var(--border)',
-    borderRadius: 8,
-    padding: '12px 16px',
-    color: 'var(--text-primary)',
-    fontSize: '0.95rem',
-    fontFamily: 'inherit',
-    outline: 'none',
-    transition: 'border-color 0.2s',
-    width: '100%',
-  },
+  // The form's own styles moved to components/EnquiryForm.tsx with the form.
   sidebar: {
     display: 'flex',
     flexDirection: 'column' as const,
