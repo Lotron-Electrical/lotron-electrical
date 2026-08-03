@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { SECTORS as SECTOR_PAGES } from '../content/sectors'
+import { readAttribution } from '../lib/attribution'
 
 /**
  * The site's lead capture. Posts to Citadel's public quote-request endpoint, which is the
@@ -18,6 +19,11 @@ import { SECTORS as SECTOR_PAGES } from '../content/sectors'
  * `phone`; `email` is optional and accepts "". `phone` being required is why it is a
  * required field below — it was optional here while the endpoint rejected a lead without
  * one, which would have failed every submission that left it blank.
+ *
+ * IT ALSO CARRIES THE ATTRIBUTION. `utmSource`/`utmMedium`/`utmCampaign` come from
+ * `readAttribution()`, not from this form and not from the current URL — see
+ * `lib/attribution.ts` for why the landing URL is the only place they exist. Nothing about
+ * them is user-visible or user-editable, and nothing about them can fail a submission.
  */
 
 /**
@@ -70,6 +76,11 @@ export default function EnquiryForm({ defaultSector = '' }: { defaultSector?: st
   const describe = () =>
     `${form.sector ? `Sector: ${form.sector}\n\n` : ''}${form.message}`.trim()
 
+  /**
+   * The attribution is deliberately absent from this body. The customer sends this email from
+   * their own client and can read every line of it; a campaign code in there is confusing to
+   * them and worth nothing to us, since a mailto lead never reaches the leads table anyway.
+   */
   const openMailClient = () => {
     const subject = encodeURIComponent(`Quote Request: ${form.sector || 'General Enquiry'}`)
     const body = encodeURIComponent(
@@ -107,6 +118,9 @@ export default function EnquiryForm({ defaultSector = '' }: { defaultSector?: st
           email: form.email,
           description: describe(),
           urgency: form.timeline,
+          // Read at submit rather than at render: the form can be mounted before the visitor
+          // has arrived from anywhere in particular, and this is the last honest moment.
+          ...readAttribution(),
         }),
       })
 
