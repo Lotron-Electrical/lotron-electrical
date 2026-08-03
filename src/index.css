@@ -127,8 +127,17 @@ button {
   gap: 32px;
 }
 
+/* Paired form fields. Lives here rather than in EnquiryForm's inline styles because an
+   inline style beats a media query, and on a phone these have to stack: two columns of a
+   390px screen leaves a select too narrow for the longest sector name. */
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
 @media (max-width: 768px) {
-  .grid-2, .grid-3 {
+  .grid-2, .grid-3, .form-row {
     grid-template-columns: 1fr;
   }
 

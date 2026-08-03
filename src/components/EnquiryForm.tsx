@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { SECTORS as SECTOR_PAGES } from '../content/sectors'
 
 /**
  * The site's lead capture. Posts to Citadel's public quote-request endpoint, which is the
@@ -19,14 +20,12 @@ import { useState, type FormEvent } from 'react'
  * one, which would have failed every submission that left it blank.
  */
 
-/** The five sectors and this order are a contract — they mirror `sectors` in pages/Home.tsx. */
-const SECTORS = [
-  'Nightclubs & Venues',
-  'Festivals & Events',
-  'Brand Activations',
-  'Hospitality',
-  'Architectural & Residential',
-] as const
+/**
+ * The five sectors and this order are a contract. It used to be a literal repeated here and
+ * kept in step by comment; it is now derived from the sector pages, so the option values and
+ * the pages that pre-select them cannot drift apart.
+ */
+const SECTORS = SECTOR_PAGES.map((s) => s.title)
 
 /**
  * Dr Downlight has its own page and its own CTAs into this form, so it needs a way to say
@@ -50,8 +49,16 @@ const EMPTY = { name: '', phone: '', email: '', sector: '', timeline: '', messag
 
 type Status = 'idle' | 'sending' | 'sent' | 'error'
 
-export default function EnquiryForm() {
-  const [form, setForm] = useState(EMPTY)
+/**
+ * `defaultSector` lets a sector landing page hand the form the sector the visitor already
+ * chose by arriving there, so a lead reaches Citadel attributed without the visitor
+ * re-stating it. It must be one of the `SECTORS` values above or the select falls back to
+ * "Select a sector" — silently, since an unmatched `value` on a controlled select does not
+ * error. Clearing after a successful send returns to this sector, not to blank.
+ */
+export default function EnquiryForm({ defaultSector = '' }: { defaultSector?: string } = {}) {
+  const blank = { ...EMPTY, sector: defaultSector }
+  const [form, setForm] = useState(blank)
   const [status, setStatus] = useState<Status>('idle')
 
   const endpoint = import.meta.env.VITE_LEAD_ENDPOINT
@@ -111,7 +118,7 @@ export default function EnquiryForm() {
         return
       }
 
-      setForm(EMPTY)
+      setForm(blank)
       setStatus('sent')
     } catch (err) {
       // A blocked CORS response arrives here as an indistinguishable network error, which
@@ -125,7 +132,7 @@ export default function EnquiryForm() {
 
   return (
     <form onSubmit={handleSubmit} style={styles.form}>
-      <div style={styles.row}>
+      <div className="form-row">
         <div style={styles.field}>
           <label style={styles.label} htmlFor="enquiry-name">
             Name *
@@ -157,7 +164,7 @@ export default function EnquiryForm() {
         </div>
       </div>
 
-      <div style={styles.row}>
+      <div className="form-row">
         <div style={styles.field}>
           <label style={styles.label} htmlFor="enquiry-email">
             Email
@@ -271,11 +278,8 @@ const styles: Record<string, React.CSSProperties> = {
     flexDirection: 'column',
     gap: 20,
   },
-  row: {
-    display: 'grid',
-    gridTemplateColumns: '1fr 1fr',
-    gap: 20,
-  },
+  // The paired-field row is `.form-row` in index.css, not here: it has to collapse to one
+  // column on a phone and an inline style cannot be overridden by a media query.
   field: {
     display: 'flex',
     flexDirection: 'column',

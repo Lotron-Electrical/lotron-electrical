@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { sectorByTitle } from '../content/sectors'
 
 // These five sectors and this order are a contract — the sector pages are built from them.
 const sectors = [
@@ -83,13 +84,34 @@ export default function Home() {
             pre-visualisation through installation to commissioning and handover.
           </p>
           <div style={styles.sectorGrid}>
-            {sectors.map((s) => (
-              <div key={s.title} style={styles.card}>
-                <span style={styles.cardIcon}>{s.icon}</span>
-                <h3 style={styles.cardTitle}>{s.title}</h3>
-                <p style={styles.cardDesc}>{s.desc}</p>
-              </div>
-            ))}
+            {/*
+              Matched to its landing page by title, not by index. Both lists are the same five
+              in the same order today, but an index match breaks silently the moment one of
+              them is reordered, and a title match cannot — `sectors.ts` documents the title
+              as a contract for exactly this reason. If a title ever stops matching, the card
+              renders as it did before rather than linking somewhere wrong.
+            */}
+            {sectors.map((s) => {
+              const page = sectorByTitle(s.title)
+              const body = (
+                <>
+                  <span style={styles.cardIcon}>{s.icon}</span>
+                  <h3 style={styles.cardTitle}>{s.title}</h3>
+                  <p style={styles.cardDesc}>{s.desc}</p>
+                </>
+              )
+
+              return page ? (
+                <Link key={s.title} to={page.path} style={styles.cardLink}>
+                  {body}
+                  <span style={styles.cardCta}>See what we install →</span>
+                </Link>
+              ) : (
+                <div key={s.title} style={styles.card}>
+                  {body}
+                </div>
+              )
+            })}
           </div>
           <p style={styles.sectorNote}>
             We work directly with venues and brands, and as the technical build partner behind
@@ -169,6 +191,19 @@ export default function Home() {
       </section>
     </>
   )
+}
+
+// Shared by the linked card and the unlinked fallback, so the two cannot look different.
+const cardBase: React.CSSProperties = {
+  // 300px basis, not 260 — at a 1152px container four 260s still fit (1136), which
+  // strands a fifth card alone. 300 caps the row at three, so five land as 3+2.
+  flex: '1 1 300px',
+  maxWidth: 340,
+  background: 'var(--bg-card)',
+  borderRadius: 12,
+  padding: 32,
+  border: '1px solid var(--border)',
+  transition: 'all 0.2s',
 }
 
 const styles: Record<string, React.CSSProperties> = {
@@ -251,16 +286,22 @@ const styles: Record<string, React.CSSProperties> = {
     justifyContent: 'center',
     gap: 32,
   },
-  card: {
-    // 300px basis, not 260 — at a 1152px container four 260s still fit (1136), which
-    // strands a fifth card alone. 300 caps the row at three, so five land as 3+2.
-    flex: '1 1 300px',
-    maxWidth: 340,
-    background: 'var(--bg-card)',
-    borderRadius: 12,
-    padding: 32,
-    border: '1px solid var(--border)',
-    transition: 'all 0.2s',
+  card: cardBase,
+  // An <a> is inline by default, so the card has to be told to be a block again. Column
+  // flex lets the call to action sit on the baseline of every card in the row: cards in a
+  // wrapped flex row stretch to a shared height, so `marginTop: auto` lines them all up
+  // however long each description runs.
+  cardLink: {
+    ...cardBase,
+    display: 'flex',
+    flexDirection: 'column' as const,
+  },
+  cardCta: {
+    marginTop: 'auto',
+    paddingTop: 18,
+    color: 'var(--accent)',
+    fontSize: '0.85rem',
+    fontWeight: 600,
   },
   cardIcon: {
     fontSize: '2rem',

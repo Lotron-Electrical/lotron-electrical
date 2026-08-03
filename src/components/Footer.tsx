@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { SECTORS } from '../content/sectors'
 
 export default function Footer() {
   return (
@@ -15,6 +16,20 @@ export default function Footer() {
               Residential, commercial, industrial &amp; events.
             </p>
             <p style={styles.license}>REC: 32787</p>
+          </div>
+
+          {/*
+            Every page on the site carries the footer, so this is the one place all five
+            sector pages are linked from regardless of where a visitor landed. Generated from
+            the same data the pages are, so a sector cannot exist without a link to it.
+          */}
+          <div>
+            <h4 style={styles.heading}>Sectors</h4>
+            {SECTORS.map((sector) => (
+              <Link key={sector.path} to={sector.path} style={styles.link}>
+                {sector.shortLabel}
+              </Link>
+            ))}
           </div>
 
           <div>
@@ -54,9 +69,12 @@ const styles: Record<string, React.CSSProperties> = {
     background: 'var(--bg-secondary)',
   },
   grid: {
+    // Five columns now the sectors are here. The brand column keeps a wider share but not
+    // the old 2fr — at five columns that left the link columns too narrow for a label like
+    // "Architectural & Residential" to sit on one line.
     display: 'grid',
-    gridTemplateColumns: '2fr 1fr 1fr 1fr',
-    gap: 40,
+    gridTemplateColumns: '1.6fr 1fr 1fr 1fr 1fr',
+    gap: 32,
   },
   logo: {
     display: 'flex',
@@ -111,8 +129,12 @@ const styles: Record<string, React.CSSProperties> = {
   },
 }
 
-// Responsive footer
+// Responsive footer. The 1024px tier is new with the fifth column: five columns fit a
+// desktop container but crush into wrapped two-word labels on a tablet.
 const css = `
+@media (max-width: 1024px) {
+  footer > div > div:first-child { grid-template-columns: repeat(3, 1fr) !important; }
+}
 @media (max-width: 768px) {
   footer > div > div:first-child { grid-template-columns: 1fr !important; }
 }
