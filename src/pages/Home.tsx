@@ -1,12 +1,32 @@
 import { Link } from 'react-router-dom'
 
-const services = [
-  { icon: '🏪', title: 'Night Clubs & Bars', desc: 'Immersive LED installations that transform nightlife venues into unforgettable experiences.' },
-  { icon: '🎪', title: 'Festivals & Events', desc: 'Large-scale lighting for festivals, concerts, and live events across Australia and beyond.' },
-  { icon: '🏢', title: 'Brands & Retail', desc: 'Custom lighting that elevates brand spaces, showrooms, and retail environments.' },
-  { icon: '🎨', title: 'Creative Agencies', desc: 'Collaborative installations for agencies pushing the boundaries of experiential design.' },
-  { icon: '🌐', title: 'Immersive Installations', desc: 'Art meets technology — interactive and responsive lighting for galleries, museums, and public spaces.' },
-  { icon: '💡', title: 'Dr Downlight', desc: 'Ultra RGBW downlight upgrades for homes and commercial spaces that want smart colour control.' },
+// These five sectors and this order are a contract — the sector pages are built from them.
+const sectors = [
+  {
+    icon: '🎛️',
+    title: 'Nightclubs & Venues',
+    desc: 'DMX-controlled bars, pixel-mapped ceilings and washes, programmed into scenes the venue can run itself on a normal night.',
+  },
+  {
+    icon: '🎪',
+    title: 'Festivals & Events',
+    desc: 'Rigged, powered, programmed and struck on a temporary site — built for tight load-in windows and repeat set-ups.',
+  },
+  {
+    icon: '✨',
+    title: 'Brand Activations',
+    desc: 'Lighting built to a creative brief and a fixed opening date, for pop-ups, launches and experiential builds.',
+  },
+  {
+    icon: '🍸',
+    title: 'Hospitality',
+    desc: 'Bars, restaurants and hotels where the light has to look considered at 6pm, hold up at midnight, and be simple for staff to drive.',
+  },
+  {
+    icon: '🏛️',
+    title: 'Architectural & Residential',
+    desc: 'Facades, feature walls, pools and homes — colour-changing light integrated into the build and controlled from a phone or wall panel.',
+  },
 ]
 
 const expertise = [
@@ -23,41 +43,47 @@ const partners = ['Poat Designs', 'ENTTEC', 'QLC+', 'ESA Lighting', 'Grumpy Sail
 export default function Home() {
   return (
     <>
-      {/* Hero */}
+      {/* Hero — one call to action, above the fold */}
       <section style={styles.hero}>
         <div style={styles.heroOverlay} />
         <div className="container" style={styles.heroContent}>
-          <p className="section-label">Creative Technology Installation Specialists</p>
+          <p className="section-label">Custom Lighting Installations</p>
           <h1 style={styles.heroTitle}>
             We Transform Spaces<br />
             With Light
           </h1>
           <p style={styles.heroSub}>
-            Cutting-edge addressable LED installations for venues, brands, festivals,
-            and immersive experiences — across Australia and the world.
+            We design, install and commission custom addressable LED — fixtures, control system
+            and programming — as one job, by a licensed electrical contractor. Melbourne based,
+            working Australia-wide and internationally.
           </p>
-          <div style={styles.heroCTAs}>
-            <Link to="/contact" className="btn btn-primary">Get a Free Quote</Link>
-            <Link to="/portfolio" className="btn btn-outline">See Our Work</Link>
+          <div style={styles.heroPills}>
+            {sectors.map((s) => (
+              <span key={s.title} style={styles.heroPill}>{s.title}</span>
+            ))}
           </div>
+          <div style={styles.heroCTA}>
+            <Link to="/contact" className="btn btn-primary">Get a Free Quote</Link>
+          </div>
+          {/* No divider glyph — it dangles on its own line once this strip wraps on a phone. */}
           <div style={styles.heroTrust}>
             <a href="tel:0468515481" style={styles.heroPhone}>📞 0468 515 481</a>
-            <span style={styles.heroDivider}>|</span>
-            <span style={styles.heroLicense}>REC: 32787 — Licensed & Insured</span>
+            <span style={styles.heroLicense}>REC 32787 — licensed, $20M public liability</span>
           </div>
         </div>
       </section>
 
-      {/* Services */}
+      {/* Sectors */}
       <section className="section" style={{ background: 'var(--bg-secondary)' }}>
         <div className="container">
-          <p className="section-label">What We Do</p>
-          <h2 className="section-title">Services Built for Creative Impact</h2>
+          <p className="section-label">Who We Build For</p>
+          <h2 className="section-title">Five Sectors We Know Well</h2>
           <p className="section-subtitle" style={{ marginBottom: 48 }}>
-            From concept to commissioning, we handle every stage of your lighting project.
+            The same capability lands differently in each one. Every project runs from concept and
+            pre-visualisation through installation to commissioning and handover.
           </p>
-          <div className="grid-3">
-            {services.map((s) => (
+          <div style={styles.sectorGrid}>
+            {sectors.map((s) => (
               <div key={s.title} style={styles.card}>
                 <span style={styles.cardIcon}>{s.icon}</span>
                 <h3 style={styles.cardTitle}>{s.title}</h3>
@@ -65,7 +91,15 @@ export default function Home() {
               </div>
             ))}
           </div>
-          <div style={{ textAlign: 'center', marginTop: 48 }}>
+          <p style={styles.sectorNote}>
+            We work directly with venues and brands, and as the technical build partner behind
+            creative agencies and production companies. Much of it is immersive work — interactive
+            and responsive installations where the lighting is the experience rather than the
+            fitting. For homes and offices that want smart colour control without a custom build,{' '}
+            <Link to="/dr-downlight" style={styles.inlineLink}>Dr Downlight</Link> is our RGBW
+            downlight upgrade.
+          </p>
+          <div style={{ textAlign: 'center', marginTop: 40 }}>
             <Link to="/services" className="btn btn-outline">Learn More About Our Services</Link>
           </div>
         </div>
@@ -73,33 +107,18 @@ export default function Home() {
 
       {/* Expertise */}
       <section className="section">
-        <div className="container" style={styles.expertiseGrid}>
-          <div>
-            <p className="section-label">How We Do It</p>
-            <h2 className="section-title">A Team of Specialists</h2>
-            <p className="section-subtitle" style={{ marginBottom: 32 }}>
-              Our team brings deep expertise across construction, design, and technology
-              — so your project is in expert hands from start to finish.
-            </p>
-            <div style={styles.tags}>
-              {expertise.map((e) => (
-                <span key={e} style={styles.tag}>{e}</span>
-              ))}
-            </div>
-          </div>
-          <div style={styles.expertiseRight}>
-            <div style={styles.stat}>
-              <span style={styles.statNum}>100+</span>
-              <span style={styles.statLabel}>Projects Delivered</span>
-            </div>
-            <div style={styles.stat}>
-              <span style={styles.statNum}>10+</span>
-              <span style={styles.statLabel}>Years Experience</span>
-            </div>
-            <div style={styles.stat}>
-              <span style={styles.statNum}>AU & Global</span>
-              <span style={styles.statLabel}>Service Area</span>
-            </div>
+        <div className="container" style={styles.expertiseWrap}>
+          <p className="section-label">How We Do It</p>
+          <h2 className="section-title">A Team of Specialists</h2>
+          <p className="section-subtitle" style={{ marginBottom: 32 }}>
+            Lighting like this sits across trades — the electrical work, the design, the control
+            software and the visuals all have to line up. We cover the lot in house, so the parts
+            meet properly instead of at your expense.
+          </p>
+          <div style={styles.tags}>
+            {expertise.map((e) => (
+              <span key={e} style={styles.tag}>{e}</span>
+            ))}
           </div>
         </div>
       </section>
@@ -112,9 +131,10 @@ export default function Home() {
             Your Vision, Our Expertise
           </h2>
           <p style={{ color: 'var(--text-secondary)', fontSize: '1.15rem', lineHeight: 1.8, marginBottom: 40 }}>
-            Our services are tailored to businesses and clients that have a creative goal in mind.
-            Based in Melbourne, we service Australia and worldwide — supporting you across sales,
-            pre-visualisation, installation, and commissioning.
+            Our work is for businesses and clients with a creative goal in mind. Based in Melbourne,
+            we service Australia and worldwide — with you across sales, pre-visualisation,
+            installation and commissioning, and licensed to sign off the electrical work at the end
+            of it.
           </p>
           <Link to="/contact" className="btn btn-primary">Let's Talk About Your Project</Link>
         </div>
@@ -139,7 +159,7 @@ export default function Home() {
             Ready to Light Up Your Space?
           </h2>
           <p style={{ color: 'var(--text-secondary)', fontSize: '1.1rem', marginBottom: 32 }}>
-            Get a free quote — we typically respond within 24 hours.
+            Send us the brief — drawings, a moodboard or a rough idea is enough to quote from.
           </p>
           <div style={{ display: 'flex', gap: 16, justifyContent: 'center', flexWrap: 'wrap' }}>
             <Link to="/contact" className="btn btn-primary">Get a Free Quote</Link>
@@ -168,32 +188,49 @@ const styles: Record<string, React.CSSProperties> = {
   heroContent: {
     position: 'relative',
     zIndex: 1,
-    paddingTop: 120,
-    paddingBottom: 80,
+    // Must clear the 72px fixed navbar; scales down on short phone viewports so the
+    // single CTA and the sector pills stay above the fold.
+    paddingTop: 'clamp(100px, 13vh, 130px)',
+    paddingBottom: 'clamp(48px, 8vh, 80px)',
   },
   heroTitle: {
-    fontSize: 'clamp(2.5rem, 6vw, 4.5rem)',
+    fontSize: 'clamp(2.3rem, 6vw, 4.5rem)',
     fontWeight: 900,
     lineHeight: 1.05,
-    marginBottom: 24,
+    marginBottom: 20,
   },
   heroSub: {
-    fontSize: '1.15rem',
+    fontSize: '1.05rem',
     color: 'var(--text-secondary)',
-    maxWidth: 560,
-    lineHeight: 1.7,
-    marginBottom: 36,
+    maxWidth: 600,
+    lineHeight: 1.65,
+    marginBottom: 22,
   },
-  heroCTAs: {
+  heroPills: {
     display: 'flex',
-    gap: 16,
     flexWrap: 'wrap' as const,
-    marginBottom: 40,
+    gap: 8,
+    maxWidth: 620,
+    marginBottom: 28,
+  },
+  heroPill: {
+    border: '1px solid var(--border)',
+    borderRadius: 100,
+    padding: '5px 12px',
+    fontSize: '0.72rem',
+    fontWeight: 500,
+    letterSpacing: 0.3,
+    color: 'var(--text-secondary)',
+    whiteSpace: 'nowrap' as const,
+  },
+  heroCTA: {
+    marginBottom: 28,
   },
   heroTrust: {
     display: 'flex',
     alignItems: 'center',
-    gap: 16,
+    columnGap: 20,
+    rowGap: 6,
     flexWrap: 'wrap' as const,
   },
   heroPhone: {
@@ -201,14 +238,24 @@ const styles: Record<string, React.CSSProperties> = {
     fontSize: '0.9rem',
     textDecoration: 'none',
   },
-  heroDivider: {
-    color: 'var(--text-muted)',
-  },
   heroLicense: {
     color: 'var(--text-muted)',
     fontSize: '0.85rem',
   },
+  // Flex-wrap, not a grid. Five cards never divide evenly, so the trailing row is always
+  // short — centring it reads as deliberate. A grid can't centre a partial last row:
+  // `grid-3` gives a left-hung 3+2, and `auto-fit` gives an orphaned 4+1 at 1280px+.
+  sectorGrid: {
+    display: 'flex',
+    flexWrap: 'wrap' as const,
+    justifyContent: 'center',
+    gap: 32,
+  },
   card: {
+    // 300px basis, not 260 — at a 1152px container four 260s still fit (1136), which
+    // strands a fifth card alone. 300 caps the row at three, so five land as 3+2.
+    flex: '1 1 300px',
+    maxWidth: 340,
     background: 'var(--bg-card)',
     borderRadius: 12,
     padding: 32,
@@ -230,11 +277,21 @@ const styles: Record<string, React.CSSProperties> = {
     fontSize: '0.9rem',
     lineHeight: 1.6,
   },
-  expertiseGrid: {
-    display: 'grid',
-    gridTemplateColumns: '1.2fr 0.8fr',
-    gap: 60,
-    alignItems: 'center',
+  sectorNote: {
+    color: 'var(--text-secondary)',
+    fontSize: '0.95rem',
+    lineHeight: 1.8,
+    maxWidth: 780,
+    margin: '40px auto 0',
+    textAlign: 'center' as const,
+  },
+  inlineLink: {
+    color: 'var(--accent)',
+    textDecoration: 'underline',
+    textUnderlineOffset: 3,
+  },
+  expertiseWrap: {
+    maxWidth: 780,
   },
   tags: {
     display: 'flex',
@@ -248,28 +305,6 @@ const styles: Record<string, React.CSSProperties> = {
     padding: '8px 16px',
     fontSize: '0.85rem',
     color: 'var(--text-secondary)',
-  },
-  expertiseRight: {
-    display: 'flex',
-    flexDirection: 'column' as const,
-    gap: 24,
-  },
-  stat: {
-    background: 'var(--bg-card)',
-    borderRadius: 12,
-    padding: '28px 32px',
-    border: '1px solid var(--border)',
-  },
-  statNum: {
-    display: 'block',
-    fontSize: '1.8rem',
-    fontWeight: 800,
-    color: 'var(--accent)',
-    marginBottom: 4,
-  },
-  statLabel: {
-    color: 'var(--text-secondary)',
-    fontSize: '0.9rem',
   },
   partners: {
     display: 'flex',
