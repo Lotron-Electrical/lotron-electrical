@@ -159,4 +159,81 @@ button {
   .section {
     padding: 60px 0;
   }
+
+  /* 44px TAP TARGETS ON A PHONE (DEM-16).
+     ------------------------------------------------------------------------------------
+     44px is the long-standing platform minimum, and below it a thumb hits the link above or
+     below the one it aimed at. Every link on this site is stacked, so that is not a general
+     worry, it is the specific failure. Measured at 393x851 before this block existed: 19
+     controls under 44px on /contact, 16 on /, and 25 on /contact with the mobile menu open.
+     None of it was caused by a feature — it has been true since the site was written.
+
+     WHY THE RULES ARE HERE AND NOT IN THE COMPONENTS. Navbar, Footer and Contact style
+     themselves with inline `style={}` objects, and an inline style cannot be overridden by a
+     media query. That is the same trap `.form-row` and `.contact-grid` above were moved here
+     to escape, and it is the reason `!important` appears below — on `display` and
+     `margin-bottom`, the two properties an inline style actually declares, and on nothing
+     else. `min-height` carries no flag because nothing anywhere declares it.
+
+     WHY `display: flex` RATHER THAN PADDING. These are single-line labels. A flex box with
+     `align-items: center` grows the hit area around the text and leaves the text where it
+     was; padding would move every label off its own baseline and change the design.
+
+     ONE SMALL TARGET IS LEFT ON PURPOSE and is not selected below: the "Dr Downlight" link
+     inside a sentence on `/`, at 93x19. WCAG 2.5.8 exempts a target whose height is set by
+     the prose around it, `scripts/mobile-audit.mjs` in citadel implements that exemption, and
+     the audit reports this one under `exempt` rather than under `small`. Padding it to 44px
+     would break the line it sits in. It is the only one.
+
+     Verified at 1280 as well, in the BUILT css and not only in dev: DEM-13 is the precedent
+     for why that matters — a media query the minifier hoists breaks desktop silently. */
+  .btn {
+    /* A .btn already centres its own label, so it only needs a floor. The mobile menu's
+       "Get a Quote" measured 126x42 — two pixels short, and invisible to any reading of the
+       stylesheet, because the 42 comes from a line-height and not from a number here. */
+    min-height: 44px;
+  }
+
+  nav a,
+  footer a,
+  .contact-grid a,
+  /* The one this last pair adds that the selectors above do not: the hero phone link on `/`.
+     A number you can ring is a tap target by definition, wherever it appears. `:not(.btn)`
+     because a phone link already styled as a button passes on its own padding and should
+     keep its own display. */
+  a[href^="tel:"]:not(.btn),
+  a[href^="mailto:"]:not(.btn) {
+    display: flex !important;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  nav > div > div > a:not(.btn) {
+    /* The open menu is a column with `align-items: flex-start`, so each link shrinks to its
+       own text and "Home" came out 41px wide — 44 tall and still three pixels short on the
+       other axis, which is the half of the rule that is easy to miss. Stretching the row
+       moves no text: the box grows to the menu's width and the label stays where it was at
+       the left edge. `align-self` rather than a width, because the container declares
+       `align-items` inline and a child's own alignment is what overrides it. The "Get a
+       Quote" button is excluded so the one call to action in the menu keeps its shape. */
+    align-self: stretch;
+  }
+
+  footer a {
+    /* The 10px inline margin under each footer link existed to separate 23px rows of text.
+       The 44px box is that separation now, so the pitch goes 33px -> 44px instead of
+       33px -> 54px, and thirteen stacked links do not add 270px of footer. */
+    margin-bottom: 0 !important;
+  }
+
+  nav button[aria-label="Menu"] {
+    /* 32x24 — the only control on the site that failed on both axes. Its `display: flex`
+       comes from Navbar.tsx's own injected stylesheet and is deliberately not re-declared
+       here: two `!important` display rules on one element would be decided by which
+       stylesheet happened to land last. */
+    min-width: 44px;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+  }
 }
