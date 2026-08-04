@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { SECTORS as SECTOR_PAGES } from '../content/sectors'
 import { readAttribution } from '../lib/attribution'
+import { OTHER_ENQUIRY_TYPES, TIMELINES, qualify } from '../lib/qualification'
 
 /**
  * The site's lead capture. Posts to Citadel's public quote-request endpoint, which is the
@@ -24,6 +25,14 @@ import { readAttribution } from '../lib/attribution'
  * `readAttribution()`, not from this form and not from the current URL — see
  * `lib/attribution.ts` for why the landing URL is the only place they exist. Nothing about
  * them is user-visible or user-editable, and nothing about them can fail a submission.
+ *
+ * AND IT CARRIES THE QUALIFICATION. DEM-15: the two selects below are two of the four
+ * questions Citadel's call order is computed from, and their answers are translated into
+ * Citadel's enumerations by `lib/qualification.ts` before they are posted. That translation
+ * is deliberately not inline here — it is seven sector options onto six values and five
+ * timelines onto four, with three judgements in it that are worth reading before they are
+ * changed. What matters at this end is that `qualify()` cannot fail a submission and never
+ * guesses: an option it has no honest mapping for sends nothing for that field.
  */
 
 /**
@@ -34,19 +43,12 @@ import { readAttribution } from '../lib/attribution'
 const SECTORS = SECTOR_PAGES.map((s) => s.title)
 
 /**
- * Dr Downlight has its own page and its own CTAs into this form, so it needs a way to say
- * so. It sits after the five rather than among them: it is a service line, not a sector.
+ * `OTHER_ENQUIRY_TYPES` and `TIMELINES` used to be declared here. They now live in
+ * `lib/qualification.ts`, beside the table that says what each option means to Citadel, so
+ * that an option cannot be added in one file and go unmapped in the other. The five sector
+ * titles above stay where they are: `content/sectors.ts` owns those, because the sector pages
+ * pre-select by matching them.
  */
-const OTHER_ENQUIRY_TYPES = ['Dr Downlight', 'Something else'] as const
-
-/** Citadel appends this to the lead description, so blank has to mean "not stated". */
-const TIMELINES = [
-  'As soon as possible',
-  'I have a fixed date',
-  'Within a month',
-  '1–3 months',
-  '3+ months / still planning',
-] as const
 
 const PHONE = '0468 515 481'
 const EMAIL = 'info@lotronelectrical.com'
@@ -72,7 +74,15 @@ export default function EnquiryForm({ defaultSector = '' }: { defaultSector?: st
   const set = (field: keyof typeof EMPTY) => (value: string) =>
     setForm((current) => ({ ...current, [field]: value }))
 
-  /** The sector and the message are one field to Citadel; keep the sector legible in it. */
+  /**
+   * The sector and the message are one field to Citadel; keep the sector legible in it.
+   *
+   * STILL DONE, EVEN THOUGH `sector` NOW HAS ITS OWN COLUMN (DEM-15). The column stores which
+   * of Citadel's six values this is; the line here stores what the visitor actually picked,
+   * and the two are not the same fact. Three of the seven options collapse into `event`, and
+   * two map to nothing at all — for those two this line is the only record of the answer, and
+   * it is what lets the owner set the column by hand from the lead page.
+   */
   const describe = () =>
     `${form.sector ? `Sector: ${form.sector}\n\n` : ''}${form.message}`.trim()
 
@@ -117,7 +127,20 @@ export default function EnquiryForm({ defaultSector = '' }: { defaultSector?: st
           phone: form.phone,
           email: form.email,
           description: describe(),
+          // STILL SENT, AND STILL THE TIMELINE (DEM-15). `urgency` is free text on Citadel's
+          // side: it is appended to the description and printed in the owner's alert, which is
+          // the only channel where 'I have a fixed date' survives — that option maps to no
+          // timeframe, so this line is what tells the person holding the phone anything at all
+          // about when. Citadel means "how fast should somebody ring back" by the same word on
+          // its own form, and the two meanings are a real collision; resolving it is SAL-22's
+          // job, on both sides at once, and dropping this field here first would take the
+          // information away before anywhere else carried it.
           urgency: form.timeline,
+          // The two selects above, in Citadel's words rather than ours, so they land in the
+          // columns the call order is computed from instead of arriving as prose. Spread the
+          // same way the attribution is: always both keys, null for an option with no honest
+          // mapping. See lib/qualification.ts.
+          ...qualify(form.sector, form.timeline),
           // Read at submit rather than at render: the form can be mounted before the visitor
           // has arrived from anywhere in particular, and this is the last honest moment.
           ...readAttribution(),

@@ -12,6 +12,12 @@
  * matching an `<option value>` — a mismatch does not error, it just silently fails to
  * pre-select and Citadel gets a lead with no sector on it.
  *
+ * IT IS ALSO A KEY IN `lib/qualification.ts` (DEM-15), which is the table saying which of
+ * Citadel's six sector values this page's enquiries are stored as. A title changed here and
+ * not there, or a SIXTH SECTOR ADDED without a line there, does not error either: that
+ * sector's leads simply arrive with the column blank and are weighed as if nobody had asked.
+ * The safe direction, deliberately — but it is silent, so it is written down here.
+ *
  * NOTHING HERE MAY BE A CLAIM ABOUT WORK PERFORMED. charter.md §6: Lotron is a real licensed
  * contractor and these pages are read by real customers, so a named venue, a photograph, a
  * client, a timeframe or a number is a legal exposure rather than a copy decision. Everything
