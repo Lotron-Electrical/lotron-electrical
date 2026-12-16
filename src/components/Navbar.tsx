@@ -11,25 +11,36 @@ const navLinks = [
 
 export default function Navbar() {
   const { pathname } = useLocation()
-  // The menu is open only on the page it was opened on, so any route change closes it,
-  // including the phone's back gesture: the Navbar outlives every page, and a plain boolean
-  // left the menu open on the page a back swipe landed on.
+  // Any route change closes the menu, including the phone's back gesture: the Navbar outlives
+  // every page, and a plain boolean left the menu open on the page a back swipe landed on.
+  // The path it was opened on is cleared (not just compared) the moment the path differs, so
+  // coming back to that page later never reopens it. Adjusting state during render on a
+  // changed input is React's documented pattern and avoids a frame of open sheet.
   const [openOn, setOpenOn] = useState<string | null>(null)
+  if (openOn !== null && openOn !== pathname) setOpenOn(null)
   const open = openOn === pathname
   const setOpen = (v: boolean) => setOpenOn(v ? pathname : null)
 
-  // While open: the page behind does not scroll under the sheet, and Escape closes it.
+  // While open: the page behind does not scroll under the sheet, Escape closes it, and
+  // widening past the phone breakpoint (rotation) closes it, because the burger that would
+  // close it is hidden at that width.
   useEffect(() => {
     if (!open) return
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setOpenOn(null)
     }
+    const wide = window.matchMedia('(min-width: 769px)')
+    const onWide = () => {
+      if (wide.matches) setOpenOn(null)
+    }
     const prevOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     window.addEventListener('keydown', onKey)
+    wide.addEventListener('change', onWide)
     return () => {
       document.body.style.overflow = prevOverflow
       window.removeEventListener('keydown', onKey)
+      wide.removeEventListener('change', onWide)
     }
   }, [open])
 
@@ -40,7 +51,7 @@ export default function Navbar() {
     // the menu is open (the sheet hides the page anyway) so the panel is fixed to the viewport.
     <nav style={{ ...styles.nav, ...(open ? styles.navOpen : {}) }}>
       <div className="container" style={styles.inner}>
-        <Link to="/" style={styles.logo}>
+        <Link to="/" style={styles.logo} onClick={() => setOpen(false)}>
           <span style={styles.logoMark}>L</span>
           <span>LOTRON</span>
         </Link>

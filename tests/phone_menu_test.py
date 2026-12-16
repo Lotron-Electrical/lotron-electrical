@@ -105,7 +105,7 @@ def main():
         burger.click()
         page.wait_for_timeout(400)
         check("close: button closes menu", not page.get_by_role("link", name="Portfolio").first.is_visible())
-        check("close: button label says Open again",
+        check("close: button reports aria-expanded false",
               burger.get_attribute("aria-expanded") == "false", str(burger.get_attribute("aria-expanded")))
 
         # 6. Close via Escape (keyboard / Android back maps to history; Escape covers keyboards).
@@ -127,6 +127,32 @@ def main():
               page.evaluate("location.pathname") == "/services"
               and not page.get_by_role("link", name="Portfolio").first.is_visible(),
               page.evaluate("location.pathname"))
+        # Forward again to the page the menu was opened on: it must stay closed, not reappear.
+        page.go_forward(wait_until="networkidle")
+        page.wait_for_timeout(500)
+        check("close: forward to the page it was opened on keeps it closed",
+              page.evaluate("location.pathname") == "/portfolio"
+              and not page.get_by_role("link", name="Portfolio").first.is_visible(),
+              page.evaluate("location.pathname"))
+
+        # 6c. Logo tap closes the menu, also on the page it already points at.
+        page.goto(base + "/", wait_until="networkidle")
+        open_menu(page)
+        page.locator("nav a").first.click()
+        page.wait_for_timeout(400)
+        check("close: logo tap closes menu", not page.get_by_role("link", name="Portfolio").first.is_visible())
+
+        # 6d. Rotating to desktop width while open closes it (the burger is hidden there).
+        page.goto(base + "/services", wait_until="networkidle")
+        open_menu(page)
+        page.set_viewport_size({"width": 1024, "height": 768})
+        page.wait_for_timeout(400)
+        still_open = page.evaluate("getComputedStyle(document.querySelector('nav > div > div')).position") == "fixed"
+        page.set_viewport_size(PHONE)
+        page.wait_for_timeout(400)
+        check("close: widening past the phone breakpoint closes menu",
+              not still_open and page.evaluate("document.body.style.overflow") != "hidden",
+              f"still_open={still_open}")
 
         # 7. Every link navigates to its page and closes the menu.
         for label, path in LINKS:
