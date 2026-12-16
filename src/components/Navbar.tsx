@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 
 const navLinks = [
@@ -10,11 +10,35 @@ const navLinks = [
 ]
 
 export default function Navbar() {
-  const [open, setOpen] = useState(false)
   const { pathname } = useLocation()
+  // The menu is open only on the page it was opened on, so any route change closes it,
+  // including the phone's back gesture: the Navbar outlives every page, and a plain boolean
+  // left the menu open on the page a back swipe landed on.
+  const [openOn, setOpenOn] = useState<string | null>(null)
+  const open = openOn === pathname
+  const setOpen = (v: boolean) => setOpenOn(v ? pathname : null)
+
+  // While open: the page behind does not scroll under the sheet, and Escape closes it.
+  useEffect(() => {
+    if (!open) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpenOn(null)
+    }
+    const prevOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    window.addEventListener('keydown', onKey)
+    return () => {
+      document.body.style.overflow = prevOverflow
+      window.removeEventListener('keydown', onKey)
+    }
+  }, [open])
 
   return (
-    <nav style={styles.nav}>
+    // `backdrop-filter` makes the nav the containing block of any `position: fixed` child, so
+    // the open panel (fixed, top 72, bottom 0) was sized against the 72px bar instead of the
+    // screen: an 80px sheet with the links spilling over the page. The filter is dropped while
+    // the menu is open (the sheet hides the page anyway) so the panel is fixed to the viewport.
+    <nav style={{ ...styles.nav, ...(open ? styles.navOpen : {}) }}>
       <div className="container" style={styles.inner}>
         <Link to="/" style={styles.logo}>
           <span style={styles.logoMark}>L</span>
@@ -44,6 +68,7 @@ export default function Navbar() {
           onClick={() => setOpen(!open)}
           style={styles.burger}
           aria-label="Menu"
+          aria-expanded={open}
         >
           <span style={{ ...styles.burgerLine, ...(open ? { transform: 'rotate(45deg) translate(5px, 5px)' } : {}) }} />
           <span style={{ ...styles.burgerLine, ...(open ? { opacity: 0 } : {}) }} />
@@ -64,6 +89,10 @@ const styles: Record<string, React.CSSProperties> = {
     background: 'rgba(10, 10, 10, 0.9)',
     backdropFilter: 'blur(20px)',
     borderBottom: '1px solid var(--border)',
+  },
+  navOpen: {
+    backdropFilter: 'none',
+    background: 'var(--bg-primary)',
   },
   inner: {
     display: 'flex',
@@ -108,6 +137,9 @@ const styles: Record<string, React.CSSProperties> = {
     padding: 40,
     gap: 24,
     alignItems: 'flex-start',
+    // A short landscape screen cannot fit every link; the sheet scrolls instead of trapping
+    // the last ones off the bottom.
+    overflowY: 'auto' as const,
   },
   link: {
     fontSize: '0.9rem',
